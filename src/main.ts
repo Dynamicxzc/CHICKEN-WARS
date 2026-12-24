@@ -10,15 +10,39 @@ const material=(c:number)=>new THREE.MeshStandardMaterial({color:c,roughness:.85
 const floor=new THREE.Mesh(new THREE.CylinderGeometry(13,13,.7,48),material(0x72a94f));floor.position.y=-.38;floor.receiveShadow=true;scene.add(floor);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(10.8,.12,8,64),material(0xf1d18b));ring.rotation.x=Math.PI/2;ring.position.y=.02;scene.add(ring);
 for(let i=0;i<16;i++){const a=i/16*Math.PI*2,p=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,2.4,8),material(0x805333));p.position.set(Math.cos(a)*11.5,1,Math.sin(a)*11.5);p.castShadow=true;scene.add(p)}
-function chicken(body:number,comb:number,player=false){const g=new THREE.Group(),bm=material(body),wm=material(new THREE.Color(body).multiplyScalar(.8).getHex()),cm=material(comb),yellow=material(0xffb52e),white=material(0xffffff),black=material(0x171717);
-const ball=(m:THREE.Material,x:number,y:number,z:number,sx:number,sy:number,sz:number)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;g.add(o);return o};
-ball(bm,0,1.05,0,.68,.78,.55);ball(bm,0,1.85,-.12,.48,.48,.45);ball(wm,-.58,1.18,0,.2,.43,.38);ball(wm,.58,1.18,0,.2,.43,.38);
-ball(cm,-.17,2.27,-.12,.14,.23,.13);ball(cm,0,2.34,-.12,.15,.27,.14);ball(cm,.17,2.27,-.12,.14,.23,.13);
-const beak=new THREE.Mesh(new THREE.ConeGeometry(.19,.38,5),yellow);beak.rotation.x=Math.PI/2;beak.position.set(0,1.82,.36);g.add(beak);
-for(const s of [-1,1]){ball(white,s*.19,1.94,.245,.105,.12,.06);ball(black,s*.19,1.94,.30,.048,.065,.035);const leg=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.48,8),yellow);leg.position.set(s*.25,.38,0);g.add(leg)}
-for(let i=0;i<3;i++){const t=ball(wm,(i-1)*.18,1.5,-.53,.13,.36,.13);t.rotation.x=-.8;t.rotation.z=(i-1)*.25}
-if(player){const b=new THREE.Mesh(new THREE.TorusGeometry(.69,.055,8,32),material(0x45b7e8));b.rotation.x=Math.PI/2;b.position.y=1.2;g.add(b)}return g}
-const player=chicken(0xf2c94c,0xe84d3d,true),enemy=chicken(0xb94c38,0xff6a42);scene.add(player,enemy);player.position.set(-2,0,2);enemy.position.set(2,0,-2);
+function chicken(body:number,comb:number,player=false){
+ const g=new THREE.Group(),base=material(body),dark=material(new THREE.Color(body).multiplyScalar(.58).getHex()),mid=material(new THREE.Color(body).multiplyScalar(.82).getHex()),bright=material(new THREE.Color(body).lerp(new THREE.Color(0xffffff),.16).getHex()),red=material(comb),gold=material(0xe9a52e),ivory=material(0xf5e8c9),black=material(0x111820);
+ const part=(geo:THREE.BufferGeometry,m:THREE.Material,x:number,y:number,z:number,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
+ const oval=(m:THREE.Material,x:number,y:number,z:number,sx:number,sy:number,sz:number,rz=0)=>part(new THREE.SphereGeometry(1,18,14),m,x,y,z,0,0,rz).scale.set(sx,sy,sz);
+ const feather=(m:THREE.Material,x:number,y:number,z:number,sx:number,sy:number,sz:number,rz:number,rx:number)=>oval(m,x,y,z,sx,sy,sz,rz).rotation.x=rx;
+ // Low, forward-leaning gamecock body and arched neck
+ oval(base,0,.88,-.02,.55,.48,.92,-.12);
+ oval(mid,0,1.12,.43,.34,.43,.48,-.35);
+ oval(base,0,1.45,.66,.28,.42,.30,-.35);
+ oval(bright,0,1.72,.78,.31,.30,.31);
+ // Long hackle feathers along the neck
+ for(let i=0;i<7;i++){const x=(i-3)*.075;feather(i%2?bright:mid,x,1.43+i*.035,.78,.075,.24,.10,-x*1.4,-.5)}
+ // Beak, eyes, comb and wattles
+ part(new THREE.ConeGeometry(.13,.29,5),gold,0,1.68,1.08,Math.PI/2);
+ for(const s of [-1,1]){oval(ivory,s*.235,1.78,.89,.075,.09,.045);oval(black,s*.25,1.78,.93,.035,.05,.025);oval(red,s*.12,1.47,.94,.075,.12,.055);oval(red,s*.12,1.34,.96,.06,.13,.05)}
+ for(let i=0;i<5;i++)oval(red,(i-2)*.095,1.98+Math.sin(i/4*Math.PI)*.09,.72,.085,.16,.09,-.22);
+ // Broad folded wings with layered individual flight feathers
+ for(const s of [-1,1]){
+  oval(dark,s*.43,.96,.02,.22,.34,.57,s*.2);
+  for(let i=0;i<6;i++){const x=s*(.39+i*.012),z=.43-i*.17;feather(i%2?mid:bright,x,.82-i*.025,z,.105,.16,.38,s*.32,.22)}
+  // legs, toes and curved spurs
+  part(new THREE.CylinderGeometry(.045,.06,.36,8),gold,s*.22,.36,.18,.18);
+  for(let t=-1;t<=1;t++){part(new THREE.CylinderGeometry(.025,.035,.25,7),gold,s*.22+t*.075,.17,.32,.9);part(new THREE.ConeGeometry(.035,.14,7),ivory,s*.22+t*.075,.12,.44,Math.PI/2)}
+  part(new THREE.ConeGeometry(.055,.23,8),ivory,s*.32,.43,-.05,Math.PI/2,0,s*.45);
+ }
+ // Large swept-back sickle tail feathers, with layered warm/cool color
+ const tailColors=[dark,mid,bright,dark,mid];
+ for(let i=0;i<5;i++){const x=(i-2)*.16;feather(tailColors[i],x,.98+i*.055,-.72,.13,.16,.72,x*.55,-.38-i*.045)}
+ for(let i=0;i<3;i++)feather(dark,(i-1)*.12,1.18,-.78,.11,.12,.62,(i-1)*.18,-.72);
+ if(player){const marker=part(new THREE.TorusGeometry(.58,.035,8,32),material(0x4bb9e8),0,.05,0);marker.rotation.x=Math.PI/2}
+ return g
+}
+const player=chicken(0x9a4c19,0xc92d26,true),enemy=chicken(0x132d3b,0xe13b29);scene.add(player,enemy);player.position.set(-2,0,2);enemy.position.set(2,0,-2);
 const keys=new Set<string>();const movementCodes=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);addEventListener('keydown',e=>{if(movementCodes.has(e.code)){e.preventDefault();keys.add(e.code)}if(e.code==='Space'){e.preventDefault();jump()}if(e.code==='KeyJ')attack()});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{if(document.hidden)keys.clear()});
 let hp=100,ehp=100,vy=0,ground=true,cool=0,enemyCool=0,done=false,angle=0,jx=0,jy=0,drag=false,lastX=0;
 const restartButton=document.querySelector<HTMLButtonElement>('#restart')!;
