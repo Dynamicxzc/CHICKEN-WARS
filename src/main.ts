@@ -13,10 +13,12 @@ for(let i=0;i<16;i++){const a=i/16*Math.PI*2,p=new THREE.Mesh(new THREE.Cylinder
 function chicken(body:number,comb:number,player=false){
  const g=new THREE.Group(),base=material(body),dark=material(new THREE.Color(body).multiplyScalar(.58).getHex()),mid=material(new THREE.Color(body).multiplyScalar(.82).getHex()),bright=material(new THREE.Color(body).lerp(new THREE.Color(0xffffff),.16).getHex()),red=material(comb),gold=material(0xe9a52e),ivory=material(0xf5e8c9),black=material(0x111820);
  const part=(geo:THREE.BufferGeometry,m:THREE.Material,x:number,y:number,z:number,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
- const oval=(m:THREE.Material,x:number,y:number,z:number,sx:number,sy:number,sz:number,rz=0)=>{const o=part(new THREE.SphereGeometry(1,18,14),m,x,y,z,0,0,rz);o.scale.set(sx,sy,sz);return o};
+ const oval=(m:THREE.Material,x:number,y:number,z:number,sx:number,sy:number,sz:number,rz=0)=>{const o=part(new THREE.SphereGeometry(1,28,22),m,x,y,z,0,0,rz);o.scale.set(sx,sy,sz);return o};
  const feather=(m:THREE.Material,x:number,y:number,z:number,sx:number,sy:number,sz:number,rz:number,rx:number)=>oval(m,x,y,z,sx,sy,sz,rz).rotation.x=rx;
  // Low, forward-leaning gamecock body and arched neck
  oval(base,0,.88,-.02,.55,.48,.92,-.12);
+ // Layered breast plumage follows the rounded chest for a fuller gamecock silhouette
+ for(let row=0;row<3;row++){const y=.58+row*.14;for(let col=0;col<3;col++){const x=(col-1)*.19,dy=(y-.88)/.48,dx=x/.55,z=-.02+.92*Math.sqrt(Math.max(.12,1-dx*dx-dy*dy))-.035;feather((row+col)%2?bright:mid,x,y,z,.105,.135,.075,x*.35,-.12)}}
  oval(mid,0,1.12,.43,.34,.43,.48,-.35);
  oval(base,0,1.45,.66,.28,.42,.30,-.35);
  oval(bright,0,1.72,.78,.31,.30,.31);
@@ -24,8 +26,20 @@ function chicken(body:number,comb:number,player=false){
  for(let i=0;i<7;i++){const x=(i-3)*.075;feather(i%2?bright:mid,x,1.43+i*.035,.78,.075,.24,.10,-x*1.4,-.5)}
  // Beak, eyes, comb and wattles
  part(new THREE.ConeGeometry(.13,.29,5),gold,0,1.68,1.08,Math.PI/2);
- for(const s of [-1,1]){oval(ivory,s*.235,1.78,.89,.075,.09,.045);oval(black,s*.25,1.78,.93,.035,.05,.025);oval(red,s*.12,1.47,.94,.075,.12,.055);oval(red,s*.12,1.34,.96,.06,.13,.05)}
+ for(const s of [-1,1]){
+  oval(mid,s*.235,1.77,.98,.125,.14,.04);
+  oval(ivory,s*.235,1.79,1.02,.078,.09,.03);
+  oval(black,s*.25,1.79,1.055,.036,.052,.02);
+  oval(ivory,s*.26,1.81,1.075,.012,.016,.008);
+  oval(dark,s*.235,1.9,.995,.105,.026,.025,-s*.12);
+  oval(red,s*.12,1.47,.94,.075,.12,.055);
+  oval(red,s*.12,1.34,.96,.06,.13,.05);
+  oval(dark,s*.055,1.72,1.035,.018,.012,.01);
+ }
+ // Warm lower beak gives the face a clean, readable profile
+ part(new THREE.ConeGeometry(.085,.15,5),gold,0,1.57,1.08,Math.PI/2);
  for(let i=0;i<5;i++)oval(red,(i-2)*.095,1.98+Math.sin(i/4*Math.PI)*.09,.72,.085,.16,.09,-.22);
+ oval(red,0,1.91,.75,.19,.075,.12,-.1);
  // Broad folded wings with layered individual flight feathers
  for(const s of [-1,1]){
   oval(dark,s*.43,.96,.02,.22,.34,.57,s*.2);
@@ -42,7 +56,7 @@ function chicken(body:number,comb:number,player=false){
  if(player){const marker=part(new THREE.TorusGeometry(.58,.035,8,32),material(0x4bb9e8),0,.05,0);marker.rotation.x=Math.PI/2}
  return g
 }
-const player=chicken(0x9a4c19,0xc92d26,true),enemy=chicken(0x132d3b,0xe13b29);scene.add(player,enemy);player.position.set(-2,0,2);enemy.position.set(2,0,-2);
+const player=chicken(0xe3c89a,0xc92d26,true),enemy=chicken(0x27394b,0xe13b29);scene.add(player,enemy);player.position.set(-2,0,2);enemy.position.set(2,0,-2);
 const keys=new Set<string>();const movementCodes=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);addEventListener('keydown',e=>{if(movementCodes.has(e.code)){e.preventDefault();keys.add(e.code)}if(e.code==='Space'){e.preventDefault();jump()}if(e.code==='KeyJ')attack()});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{if(document.hidden)keys.clear()});
 let hp=100,ehp=100,vy=0,ground=true,cool=0,enemyCool=0,done=false,angle=0,jx=0,jy=0,drag=false,lastX=0;
 const restartButton=document.querySelector<HTMLButtonElement>('#restart')!;
