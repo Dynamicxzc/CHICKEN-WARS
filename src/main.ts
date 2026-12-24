@@ -13,7 +13,7 @@ for(let i=0;i<16;i++){const a=i/16*Math.PI*2,p=new THREE.Mesh(new THREE.Cylinder
 function chicken(body:number,comb:number,player=false){
  const g=new THREE.Group(),base=material(body),dark=material(new THREE.Color(body).multiplyScalar(.58).getHex()),mid=material(new THREE.Color(body).multiplyScalar(.82).getHex()),bright=material(new THREE.Color(body).lerp(new THREE.Color(0xffffff),.16).getHex()),red=material(comb),gold=material(0xe9a52e),ivory=material(0xf5e8c9),black=material(0x111820);
  const part=(geo:THREE.BufferGeometry,m:THREE.Material,x:number,y:number,z:number,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
- const oval=(m:THREE.Material,x:number,y:number,z:number,sx:number,sy:number,sz:number,rz=0)=>part(new THREE.SphereGeometry(1,18,14),m,x,y,z,0,0,rz).scale.set(sx,sy,sz);
+ const oval=(m:THREE.Material,x:number,y:number,z:number,sx:number,sy:number,sz:number,rz=0)=>{const o=part(new THREE.SphereGeometry(1,18,14),m,x,y,z,0,0,rz);o.scale.set(sx,sy,sz);return o};
  const feather=(m:THREE.Material,x:number,y:number,z:number,sx:number,sy:number,sz:number,rz:number,rx:number)=>oval(m,x,y,z,sx,sy,sz,rz).rotation.x=rx;
  // Low, forward-leaning gamecock body and arched neck
  oval(base,0,.88,-.02,.55,.48,.92,-.12);
