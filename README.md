@@ -1,5 +1,5 @@
 # 🐓 CHICKEN WARS
-**Version:** 0.1.4 — Arena prototype
+**Version:** 0.1.5 — Arena prototype
 
 3D Cartoon chicken fighting arena for desktop and mobile browsers.
 
@@ -24,3 +24,6 @@ npm run build
 ```
 
 This is an offline local prototype. PvP and co-op networking are planned for later versions.
+## v0.1.5
+- Added a restart button that appears after either victory or defeat.
+- Restart resets both health bars, chicken positions, and the battle state.
