@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import './style.css';
-const app=document.querySelector<HTMLDivElement>('#app')!, loading=document.querySelector('#loading')!, msg=document.querySelector('#message')!;
+const app=document.querySelector<HTMLDivElement>('#app')!, loading=document.querySelector<HTMLElement>('#loading')!, msg=document.querySelector<HTMLElement>('#message')!;
 const healthFill=document.querySelector<HTMLDivElement>('#health-fill')!, healthText=document.querySelector('#health-text')!, enemyText=document.querySelector('#enemy-health')!;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91cbd0);scene.fog=new THREE.Fog(0x91cbd0,18,48);
 const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
