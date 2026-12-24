@@ -1,5 +1,5 @@
 # 🐓 CHICKEN WARS
-**Version:** 0.1.0 — Arena prototype
+**Version:** 0.1.1 — Arena prototype
 
 3D Cartoon chicken fighting arena for desktop and mobile browsers.
 
